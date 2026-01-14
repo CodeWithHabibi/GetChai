@@ -3,31 +3,32 @@ import PaymentPage from '../components/PaymentPage'
 import { notFound } from "next/navigation"
 import connectDb from '@/db/connectDb'
 import User from '@/models/User'
+
 const Username = async ({ params }) => {
+  // ✅ params ko await karo
+  const { username } = await params
 
-  // If the username is not present in the database, show a 404 page
-  const checkUser = async () => {
-    await connectDb()
-    let u = await User.findOne({ username: params.username })
-    if (!u) {
-      return notFound()
-    }
+  await connectDb()
+
+  const user = await User.findOne({ username })
+  if (!user) {
+    notFound()
   }
-  await checkUser()
-
-
 
   return (
     <>
-      <PaymentPage username={params.username} />
+      <PaymentPage username={username} />
     </>
   )
 }
 
 export default Username
- 
+
 export async function generateMetadata({ params }) {
+  const { username } = await params
+
   return {
-    title: `Support ${params.username} - Get Me A Chai`,
+    title: `Support ${username} - Get Me A Chai`,
   }
 }
+
